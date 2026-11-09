@@ -67,9 +67,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <MauiIcon Include="AppIcon\appicon.svg"
-              ForegroundFile="AppIcon\appiconfg.svg" Color="#1E3A8A" />
-    <MauiSplashScreen Include="Splash\splash.svg" Color="#1E3A8A" BaseSize="128,128" />
+    <!--
+      所有图片资产都收在 Images/ 下，按用途分子目录：
+        Images/AppIcon/  应用图标（前台/背景 svg）
+        Images/Splash/   启动图 svg
+        Images/Vehicle/  车辆帧序列 png（见下面的 Content 项）
+      注意 MauiIcon/MauiSplashScreen 不会自动发现 Images/ 下的文件（.NET MAUI 的
+      默认通配只认 Resources\ 前缀），所以这里的 Include 路径必须写全，移动文件时同步改。
+    -->
+    <MauiIcon Include="Images\AppIcon\appicon.svg"
+              ForegroundFile="Images\AppIcon\appiconfg.svg" Color="#1E3A8A" />
+    <MauiSplashScreen Include="Images\Splash\splash.svg" Color="#1E3A8A" BaseSize="128,128" />
     <MauiAsset Include="Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
@@ -81,8 +89,10 @@
       生成一套多分辨率变体。Content + PreserveNewest 就够了：原样复制到
       输出目录和 APK 的 assets。
 
-      图片根目录就是 Images/，按用途再分一层子目录（目前只有 Vehicle/）。
+      图片根目录就是 Images/，按用途再分一层子目录（AppIcon/ Splash/ Vehicle/）。
       以后加新图（告警示意图、空状态插图）就在 Images 下再开一个子目录。
+      这里只收 png：图标和启动图是 svg，由上面的 MauiIcon/MauiSplashScreen 处理，
+      走的是完全不同的编译管线，不要混进这条 Content 通配里。
     -->
     <Content Include="Images\**\*.png" />
   </ItemGroup>

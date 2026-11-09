@@ -108,8 +108,10 @@ EbikeMonitor/
 │     ├─ Controls/               # 自绘控件：TabBar / 车辆展示 / 电量环 / 分段器
 │     ├─ Services/               # MonitorHub（连接中枢）、配置、Web 资源
 │     ├─ Themes/IOSTheme.xaml    # iOS 风格设计系统（颜色/字号/控件样式）
-│     ├─ Images/Vehicle/         # 24 角度 × 5 车漆色 = 120 张预渲染帧
-│     ├─ AppIcon/  Splash/       # 应用图标与启动图（svg 源文件）
+│     ├─ Images/                 # ★ 所有图片资产（图标/启动图/帧序列）都在这里
+│     │  ├─ AppIcon/             # 应用图标源文件（appicon.svg + appiconfg.svg）
+│     │  ├─ Splash/              # 启动图源文件（splash.svg）
+│     │  └─ Vehicle/             # 24 角度 × 5 车漆色 = 120 张预渲染帧
 │     ├─ Raw/                    # map.html / vehicle.html / three.min.js
 │     └─ Platforms/              # Android 前台服务、Windows 入口
 ├─ tools/
@@ -121,9 +123,12 @@ EbikeMonitor/
 > **目录约定**：Core 层的"协议三件套"（报文 DTO、主题、JSON 编解码）都在 `Models/` 下，
 > 因为它们本质上是同一层概念——协议的词汇表。App 层所有 XAML 都在 `Views/`（页面）
 > 或 `Themes/`（资源字典）里，不再散在项目根目录。
-> 资源没有 `Resources/` 这一层包装，`Images/` `Raw/` `AppIcon/` `Splash/` 直接挂在
-> App 项目根下；图片按用途在 `Images/<用途>/` 下再分一层（目前只有 `Vehicle/`），
-> 新增图片就再开一个子目录，不要混在一起。
+> 资源没有 `Resources/` 这一层包装，`Images/` `Raw/` 直接挂在 App 项目根下；
+> **所有图片（图标、启动图、车辆帧序列、以后的插图）统一收在 `Images/` 下**，
+> 按用途分子目录（`AppIcon/` `Splash/` `Vehicle/`），新增图片就再开一个子目录，
+> 不要散落在项目根或塞进 `Raw/`（`Raw/` 只放 html/js 这类代码资源）。
+> 注意 `MauiIcon` / `MauiSplashScreen` 不会自动发现 `Images/` 下的文件，路径在
+> `EbikeMonitor.App.csproj` 里写死，移动这些 svg 时要同步改 csproj。
 
 ---
 
