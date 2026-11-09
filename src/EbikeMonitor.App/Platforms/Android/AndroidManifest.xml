@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<application android:allowBackup="true"
+	             android:icon="@mipmap/appicon"
+	             android:supportsRtl="true" />
+
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+	<!-- 前台服务：维持 MQTT 长连接，保证告警可达 -->
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+	<!-- Android 13+ 通知授权 -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<!-- 轻微唤醒锁：屏幕熄灭时仍能接收并提示告警 -->
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
+
+	<!-- 可选：引导用户把本应用加入电池优化白名单，避免国产 ROM 后台清理 -->
+	<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+</manifest>

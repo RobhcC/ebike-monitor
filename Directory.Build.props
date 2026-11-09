@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      C# 13：CommunityToolkit.Mvvm 的 partial property 形式 [ObservableProperty]
+      需要 C# 13。.NET 9 SDK 默认就是 13，这里显式写出来是为了防止
+      SDK 默认值变化时行为跟着变。
+    -->
+    <LangVersion>13.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,24 @@
+# 本地/云端 Broker。开发时用内置的 EbikeMonitor.TestBroker 更方便；
+# 这个文件用于答辩前把 Broker 换成 EMQX，验证"换 Broker 不用改代码"。
+#
+#   docker compose -f tools/docker-compose.yml up -d
+#   控制台 http://localhost:18083   默认 admin / public
+#
+services:
+  emqx:
+    image: emqx/emqx:5
+    container_name: ebike-emqx
+    restart: unless-stopped
+    ports:
+      - "1883:1883"     # MQTT
+      - "8883:8883"     # MQTT over TLS
+      - "18083:18083"   # Dashboard
+    environment:
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=public
+    volumes:
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+
+volumes:
+  emqx-data:
+  emqx-log:

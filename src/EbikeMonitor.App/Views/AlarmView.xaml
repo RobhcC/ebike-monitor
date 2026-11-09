@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:c="clr-namespace:EbikeMonitor.App.Controls"
+             xmlns:vm="clr-namespace:EbikeMonitor.App.ViewModels"
+             x:Class="EbikeMonitor.App.Views.AlarmView"
+             x:DataType="vm:AlarmViewModel"
+             BackgroundColor="{StaticResource GroupBg}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <Grid Padding="20,10,20,4" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                <Label Text="告警" Style="{StaticResource LargeTitle}" />
+                <Label Text="{Binding Summary}" Style="{StaticResource Footnote}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1" Text="清空" Command="{Binding ClearCommand}"
+                    Style="{StaticResource GrayButton}" HeightRequest="34" CornerRadius="17"
+                    FontSize="13" Padding="16,0" VerticalOptions="Center" />
+        </Grid>
+
+        <c:SegmentedControl x:Name="Filter" Grid.Row="1" Margin="20,10,20,12" />
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding VisibleAlarms}"
+                        VerticalScrollBarVisibility="Never" Margin="20,0,20,0">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="0,60,0,0" Spacing="10" HorizontalOptions="Center">
+                    <Border BackgroundColor="{StaticResource CardBg}" StrokeThickness="0"
+                            WidthRequest="72" HeightRequest="72" HorizontalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="36" />
+                        </Border.StrokeShape>
+                        <c:Icon Glyph="{x:Static c:Icons.Bell}" Tint="{StaticResource Ink4}"
+                                WidthRequest="30" HeightRequest="30" />
+                    </Border>
+                    <Label Text="{Binding EmptyTitle}" Style="{StaticResource Headline}"
+                           HorizontalOptions="Center" />
+                    <Label Text="{Binding EmptyHint}" Style="{StaticResource Footnote}"
+                           HorizontalTextAlignment="Center" MaximumWidthRequest="240" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:AlarmRow">
+                    <Border Style="{StaticResource CardTight}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,13">
+                            <Border BackgroundColor="{Binding TypeBackground}" StrokeThickness="0"
+                                    WidthRequest="40" HeightRequest="40" VerticalOptions="Start">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+                                <c:Icon Glyph="{Binding Glyph}" Tint="{Binding TypeColor}"
+                                        WidthRequest="19" HeightRequest="19" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                <Label Text="{Binding Type}" Style="{StaticResource Headline}"
+                                       TextColor="{Binding TypeColor}" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource Footnote}" />
+                                <Label Text="{Binding Feature}" Style="{StaticResource Caption}"
+                                       LineBreakMode="WordWrap" MaxLines="2" />
+                            </VerticalStackLayout>
+
+                            <Label Grid.Column="2" Text="{Binding Time}" Style="{StaticResource Caption}"
+                                   VerticalOptions="Start" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentView>

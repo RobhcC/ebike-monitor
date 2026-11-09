@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    iOS 风格设计系统
+    ─────────────────────────────────────────────────────────────────────────
+    配色取自 iOS 系统色板（systemBlue / systemGreen / systemRed / systemOrange…），
+    背景用 groupedBackground（#F2F2F7），卡片是纯白圆角，分隔线是 0.5pt 的 hairline。
+
+    为什么不用 UraniumUI / Material 这一类现成 UI 库：
+      · 它们的美术方向是 Material Design（大色块、药丸按钮、阴影卡片），
+        和"参考 iOS 系统 App"的目标正好相反；
+      · 这套界面需要的组件就卡片、按钮、分段控件、TabBar 四类，
+        手写一份 ResourceDictionary + 两个小控件即可，运行时零依赖、离线可编译。
+
+    字号对应 iOS 的 Dynamic Type：
+      34 LargeTitle / 22 Title2 / 17 Headline & Body / 15 Subhead / 13 Footnote / 11 Caption
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="EbikeMonitor.App.Themes.IOSTheme">
+
+    <!-- ── 系统色 ───────────────────────────────────────────────────────── -->
+    <Color x:Key="IOSBlue">#007AFF</Color>
+    <Color x:Key="IOSBlueDeep">#0062CC</Color>
+    <Color x:Key="IOSBlueSoft">#E9F1FF</Color>
+
+    <Color x:Key="IOSGreen">#34C759</Color>
+    <Color x:Key="IOSGreenSoft">#E8F8EC</Color>
+
+    <Color x:Key="IOSRed">#FF3B30</Color>
+    <Color x:Key="IOSRedSoft">#FFEBEA</Color>
+
+    <Color x:Key="IOSOrange">#FF9500</Color>
+    <Color x:Key="IOSOrangeSoft">#FFF4E5</Color>
+
+    <Color x:Key="IOSPurple">#AF52DE</Color>
+    <Color x:Key="IOSTeal">#30B0C7</Color>
+    <Color x:Key="IOSIndigo">#5856D6</Color>
+    <Color x:Key="IOSPink">#FF2D55</Color>
+
+    <!-- ── 文字 / 背景 ──────────────────────────────────────────────────── -->
+    <Color x:Key="Ink">#1C1C1E</Color>
+    <Color x:Key="Ink2">#3A3A3C</Color>
+    <Color x:Key="Ink3">#8E8E93</Color>
+    <Color x:Key="Ink4">#C7C7CC</Color>
+    <Color x:Key="GroupBg">#F2F2F7</Color>
+    <Color x:Key="CardBg">#FFFFFF</Color>
+    <Color x:Key="Fill">#EFEFF4</Color>
+    <Color x:Key="Hairline">#E5E5EA</Color>
+    <Color x:Key="TabBg">#FAFAFC</Color>
+
+    <SolidColorBrush x:Key="InkBrush" Color="{StaticResource Ink}" />
+    <SolidColorBrush x:Key="Ink3Brush" Color="{StaticResource Ink3}" />
+    <SolidColorBrush x:Key="HairlineBrush" Color="{StaticResource Hairline}" />
+    <SolidColorBrush x:Key="BlueBrush" Color="{StaticResource IOSBlue}" />
+
+    <!-- ── 基础文字 ─────────────────────────────────────────────────────── -->
+    <Style TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="LargeTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="CharacterSpacing" Value="-0.6" />
+    </Style>
+
+    <Style x:Key="Title2" TargetType="Label">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="-0.3" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <Style x:Key="Headline" TargetType="Label">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <Style x:Key="Body" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <Style x:Key="Subhead" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource Ink3}" />
+    </Style>
+
+    <Style x:Key="Footnote" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{StaticResource Ink3}" />
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{StaticResource Ink3}" />
+    </Style>
+
+    <Style x:Key="SectionHeader" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{StaticResource Ink3}" />
+        <Setter Property="Margin" Value="4,0,0,8" />
+    </Style>
+
+    <Style x:Key="ValueBig" TargetType="Label">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="-0.5" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- ── 卡片 ─────────────────────────────────────────────────────────── -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBg}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="CardTight" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBg}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style x:Key="Tile" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBg}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <!-- 圆形/圆角图标底座 -->
+    <Style x:Key="IconCircle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 999" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="38" />
+        <Setter Property="HeightRequest" Value="38" />
+    </Style>
+
+    <!-- ── 按钮 ─────────────────────────────────────────────────────────── -->
+    <Style TargetType="Button">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource IOSBlue}" />
+        <Setter Property="TextColor" Value="White" />
+    </Style>
+
+    <Style x:Key="TintedButton" TargetType="Button">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource IOSBlueSoft}" />
+        <Setter Property="TextColor" Value="{StaticResource IOSBlue}" />
+    </Style>
+
+    <Style x:Key="GrayButton" TargetType="Button">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Fill}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- ── 输入框 ───────────────────────────────────────────────────────── -->
+    <Style TargetType="Entry">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource Ink4}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="HeightRequest" Value="42" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="HeightRequest" Value="40" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{StaticResource IOSGreen}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource IOSBlue}" />
+    </Style>
+
+    <!-- 0.5pt 分隔线 -->
+    <Style x:Key="Divider" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="0.5" />
+        <Setter Property="Color" Value="{StaticResource Hairline}" />
+    </Style>
+
+</ResourceDictionary>

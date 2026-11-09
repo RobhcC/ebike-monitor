@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:c="clr-namespace:EbikeMonitor.App.Controls"
+             xmlns:views="clr-namespace:EbikeMonitor.App.Views"
+             x:Class="EbikeMonitor.App.Views.MainView"
+             BackgroundColor="{StaticResource GroupBg}">
+
+    <!--
+      四个内容页常驻内存，切换只改 IsVisible。
+      好处是地图的 Leaflet 和车辆页的帧序列不会每次切页都重新加载。
+    -->
+    <Grid RowDefinitions="*,Auto">
+        <views:VehicleView x:Name="Vehicle" />
+        <views:MapView x:Name="Map" IsVisible="False" />
+        <views:AlarmView x:Name="Alarm" IsVisible="False" />
+        <views:DeviceView x:Name="Device" IsVisible="False" />
+
+        <c:TabBarView x:Name="Tabs" Grid.Row="1" />
+    </Grid>
+
+</ContentPage>

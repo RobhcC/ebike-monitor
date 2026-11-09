@@ -1,0 +1,111 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      一套代码两个平台，但默认只编 Windows：
+        · Windows 目标不需要 Android SDK，开箱即用，答辩投屏也用它；
+        · Android 目标必须先装 Android SDK + JDK 17。没装却去编，会得到一个
+          "找不到 ...\net9.0-android\assets" 的报错，并且留下半成品 obj，
+          下次构建继续报错——这个坑踩过一次就不用再踩。
+
+      要出 APK 时显式开启：
+        dotnet build -f net9.0-android -p:IncludeAndroid=true
+      或：.\build-app.ps1 -Target android
+
+      注意目标框架是 net9.0：本机装的 Android 引用包是 Microsoft.Android.Ref.35，
+      没有 Ref.34，不要改回 net8.0-android。
+    -->
+    <TargetFrameworks>net9.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IncludeAndroid)' == 'true'">net9.0-android;net9.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>EbikeMonitor.App</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <ApplicationTitle>电动车卫士</ApplicationTitle>
+    <ApplicationId>com.ebike.monitor</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+
+    <!-- 直接出 APK，不生成 aab，方便装到手机上 -->
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+
+    <!-- Windows 用非打包模式，免去 MSIX 清单和签名 -->
+    <WindowsPackageType>None</WindowsPackageType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- .NET 9 起 UseMaui 不再自动带入 Controls 包，必须显式引用（版本跟随工作负载） -->
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+
+    <!--
+      MVVM 基础设施：ObservableObject / [ObservableProperty] / [RelayCommand]。
+      之前是手写的 29 行 ObservableObject，现在换成工具包：
+        · 源生成器把样板代码在编译期生成，运行期零反射；
+        · 新增属性只要一个字段 + 一个特性，不用手写 OnPropertyChanged；
+        · 命令不用再手写 async lambda，[RelayCommand] 自带 CanExecute 与异常兜底。
+      版本固定写死而不是跟随 MauiVersion：它和 MAUI 无耦合关系，独立演进。
+    -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!--
+      MVVMTK0045：[ObservableProperty] 用在普通字段上时，工具包会提示
+      WinRT（WinUI 3）场景下 AOT 封送不理想。本项目三个目标框架里
+      Windows 走 WinUI 3，但封送路径对当前用法没有实际问题
+      （属性都是 string/int/bool，不涉及自定义结构体跨 ABI 边界）。
+      真出问题时再逐个改成 partial property，现在不为此刷一屏警告。
+    -->
+    <NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="AppIcon\appicon.svg"
+              ForegroundFile="AppIcon\appiconfg.svg" Color="#1E3A8A" />
+    <MauiSplashScreen Include="Splash\splash.svg" Color="#1E3A8A" BaseSize="128,128" />
+    <MauiAsset Include="Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      车辆展示用的帧序列：24 个角度 × 5 种车漆色，由 tools/render_vehicle_frames.py
+      离线渲染生成。这些图在代码里按文件名动态引用（ImageSource.FromFile），
+      不能进 MauiImage —— MauiImage 是给 App 图标/启动图用的，会把每张图都
+      生成一套多分辨率变体。Content + PreserveNewest 就够了：原样复制到
+      输出目录和 APK 的 assets。
+
+      图片根目录就是 Images/，按用途再分一层子目录（目前只有 Vehicle/）。
+      以后加新图（告警示意图、空状态插图）就在 Images 下再开一个子目录。
+    -->
+    <Content Include="Images\**\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- three.js 是内联进 3D 页面用的，必须原样复制，不能被任何工具改写 -->
+    <MauiAsset Include="Raw\vendor\three.min.js"
+               LogicalName="vendor/three.min.js"
+               CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EbikeMonitor.Core\EbikeMonitor.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Windows 端自包含：把 .NET 运行时和 Windows App SDK 运行时一起打进输出目录。
+    好处是答辩用的电脑即使没装过 Windows App SDK，双击 exe 也能跑；
+    代价是输出目录变大（约 200 MB），只影响 Windows 目标。
+  -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+</Project>

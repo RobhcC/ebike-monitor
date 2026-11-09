@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:c="clr-namespace:EbikeMonitor.App.Controls"
+             xmlns:vm="clr-namespace:EbikeMonitor.App.ViewModels"
+             x:Class="EbikeMonitor.App.Views.VehicleView"
+             x:DataType="vm:VehicleViewModel"
+             BackgroundColor="{StaticResource GroupBg}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- ── 标题 ─────────────────────────────────────────────────────── -->
+        <Grid Padding="20,10,20,6" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                <Label Text="我的电动车" Style="{StaticResource LargeTitle}" />
+                <Label Text="{Binding StatusHint}" Style="{StaticResource Footnote}" />
+            </VerticalStackLayout>
+
+            <Border Grid.Column="1" BackgroundColor="{Binding OnlineBackground}"
+                    StrokeThickness="0" Padding="10,6" VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="999" />
+                </Border.StrokeShape>
+                <HorizontalStackLayout Spacing="6">
+                    <Ellipse Fill="{Binding OnlineColor}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                    <Label Text="{Binding OnlineText}" FontSize="12" FontAttributes="Bold"
+                           TextColor="{Binding OnlineColor}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- ── 车辆展示（预渲染帧序列，拖动换角度） ──────────────────────── -->
+        <Grid x:Name="HeroHost" Grid.Row="1" HeightRequest="326">
+            <c:VehicleShowcase x:Name="Hero" />
+            <Label x:Name="HeroHint" Text="左右拖动查看整车" Style="{StaticResource Caption}"
+                   HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,2" />
+        </Grid>
+
+        <!-- 车漆色板 -->
+        <HorizontalStackLayout Grid.Row="2" Spacing="10" HorizontalOptions="Center"
+                               Padding="0,4,0,10">
+            <Border BackgroundColor="#F2F4F8" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="13" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPaintTapped" CommandParameter="#F2F4F8" />
+                </Border.GestureRecognizers>
+            </Border>
+            <Border BackgroundColor="#3A3A3C" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="13" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPaintTapped" CommandParameter="#3A3A3C" />
+                </Border.GestureRecognizers>
+            </Border>
+            <Border BackgroundColor="#007AFF" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="13" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPaintTapped" CommandParameter="#007AFF" />
+                </Border.GestureRecognizers>
+            </Border>
+            <Border BackgroundColor="#FF453A" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="13" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPaintTapped" CommandParameter="#FF453A" />
+                </Border.GestureRecognizers>
+            </Border>
+            <Border BackgroundColor="#30D158" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="13" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnPaintTapped" CommandParameter="#30D158" />
+                </Border.GestureRecognizers>
+            </Border>
+        </HorizontalStackLayout>
+
+        <!-- ── 下方信息 ─────────────────────────────────────────────────── -->
+        <ScrollView Grid.Row="3" VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout Padding="20,14,20,26" Spacing="14">
+
+                <!-- 电量 / 状态 两块磁贴 -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Style="{StaticResource Tile}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <c:RingGauge x:Name="BatteryRing" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="电量" Style="{StaticResource Footnote}" />
+                                <Label Text="{Binding BatteryText}" FontSize="19" FontAttributes="Bold"
+                                       CharacterSpacing="-0.4" />
+                                <Label Text="{Binding BatteryHint}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Tile}">
+                        <VerticalStackLayout Spacing="8">
+                            <Border BackgroundColor="{Binding StatusBackground}" StrokeThickness="0"
+                                    WidthRequest="36" HeightRequest="36" HorizontalOptions="Start">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                                <c:Icon Glyph="{Binding StatusGlyph}" Tint="{Binding StatusColor}"
+                                        WidthRequest="19" HeightRequest="19" />
+                            </Border>
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="{Binding StatusText}" FontSize="18" FontAttributes="Bold"
+                                       TextColor="{Binding StatusColor}" />
+                                <Label Text="{Binding StatusHint}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- 位置 -->
+                <Border Style="{StaticResource CardTight}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,13">
+                        <Border Style="{StaticResource IconCircle}" BackgroundColor="{StaticResource IOSBlueSoft}">
+                            <c:Icon Glyph="{x:Static c:Icons.MapPin}" Tint="{StaticResource IOSBlue}"
+                                    WidthRequest="19" HeightRequest="19" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="当前位置" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding Coordinates}" Style="{StaticResource Body}"
+                                   FontAttributes="Bold" />
+                            <Label Text="{Binding PositionMeta}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+
+                        <c:Icon Grid.Column="2" Glyph="{x:Static c:Icons.ChevronRight}"
+                                Tint="{StaticResource Ink4}" WidthRequest="15" HeightRequest="15" />
+                    </Grid>
+                </Border>
+
+                <!-- 快捷操作 -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                    <VerticalStackLayout Spacing="7">
+                        <Border BackgroundColor="{StaticResource IOSBlueSoft}" StrokeThickness="0"
+                                WidthRequest="56" HeightRequest="56" HorizontalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <c:Icon Glyph="{x:Static c:Icons.LockKeyhole}" Tint="{StaticResource IOSBlue}"
+                                    WidthRequest="22" HeightRequest="22" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnArmTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label Text="设防" Style="{StaticResource Caption}" HorizontalOptions="Center"
+                               TextColor="{StaticResource Ink2}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="7">
+                        <Border BackgroundColor="{StaticResource Fill}" StrokeThickness="0"
+                                WidthRequest="56" HeightRequest="56" HorizontalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <c:Icon Glyph="{x:Static c:Icons.LockKeyholeOpen}" Tint="{StaticResource Ink2}"
+                                    WidthRequest="22" HeightRequest="22" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDisarmTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label Text="撤防" Style="{StaticResource Caption}" HorizontalOptions="Center"
+                               TextColor="{StaticResource Ink2}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="2" Spacing="7">
+                        <Border BackgroundColor="#E6F6F8" StrokeThickness="0"
+                                WidthRequest="56" HeightRequest="56" HorizontalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <c:Icon Glyph="{x:Static c:Icons.Crosshair}" Tint="{StaticResource IOSTeal}"
+                                    WidthRequest="22" HeightRequest="22" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnLocateTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label Text="定位" Style="{StaticResource Caption}" HorizontalOptions="Center"
+                               TextColor="{StaticResource Ink2}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="3" Spacing="7">
+                        <Border BackgroundColor="#F3EBFB" StrokeThickness="0"
+                                WidthRequest="56" HeightRequest="56" HorizontalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <c:Icon Glyph="{x:Static c:Icons.Route}" Tint="{StaticResource IOSPurple}"
+                                    WidthRequest="22" HeightRequest="22" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnTrackTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label Text="轨迹" Style="{StaticResource Caption}" HorizontalOptions="Center"
+                               TextColor="{StaticResource Ink2}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- 最近告警 -->
+                <Border Style="{StaticResource CardTight}" IsVisible="{Binding HasAlarm}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="14,13">
+                        <Border Style="{StaticResource IconCircle}" BackgroundColor="{StaticResource IOSRedSoft}">
+                            <c:Icon Glyph="{Binding AlarmGlyph}" Tint="{StaticResource IOSRed}"
+                                    WidthRequest="19" HeightRequest="19" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="最近告警" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding AlarmText}" Style="{StaticResource Body}"
+                                   FontAttributes="Bold" TextColor="{StaticResource IOSRed}" />
+                            <Label Text="{Binding AlarmHint}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- 车辆信息 -->
+                <Border Style="{StaticResource CardTight}">
+                    <Grid ColumnDefinitions="*,Auto,*" Padding="14,12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="轨迹" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding TrackText}" Style="{StaticResource Body}" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                        <BoxView Grid.Column="1" WidthRequest="0.5" Color="{StaticResource Hairline}"
+                                 Margin="14,2" />
+                        <VerticalStackLayout Grid.Column="2" Spacing="3">
+                            <Label Text="更新时间" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding UpdatedText}" Style="{StaticResource Body}"
+                                   FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentView>

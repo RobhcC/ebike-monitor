@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>车辆位置</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        html, body, #map { height: 100%; margin: 0; padding: 0; background: #eef2f7; }
+        .leaflet-container { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+        .badge { background: #fff; border-radius: 6px; padding: 2px 6px; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // ── 底图 ────────────────────────────────────────────────────────────────
+    // 高德栅格瓦片使用 GCJ-02 坐标，C# 侧已经转换过，这里直接画。
+    // 若换成天地图 / OSM（WGS-84 系），把 C# 侧的 CoordTransform 调用去掉即可。
+    var map = L.map('map', { zoomControl: true, attributionControl: false })
+               .setView([31.2304, 121.4737], 15);
+
+    L.tileLayer(
+        'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+        { subdomains: '1234', maxZoom: 18 }
+    ).addTo(map);
+
+    // ── 状态 ────────────────────────────────────────────────────────────────
+    var markers = {};      // id -> L.CircleMarker
+    var circles = {};      // id -> L.Circle（精度/置信圈）
+    var tracks = {};       // id -> [L.Polyline]
+    var centered = false;
+
+    var COLORS = {
+        normal: '#2563EB',
+        alarm: '#DC2626',
+        suspect: '#D97706',
+        offline: '#9CA3AF',
+        inferred: '#D97706'
+    };
+
+    function pickColor(online, status) {
+        if (!online) return COLORS.offline;
+        if (status === 'ALARM') return COLORS.alarm;
+        if (status === 'SUSPECT') return COLORS.suspect;
+        return COLORS.normal;
+    }
+
+    // ── 由 C# 调用的接口 ────────────────────────────────────────────────────
+
+    /** 更新或创建车辆位置。acc 是精度半径（米），会画成一个半透明圆。 */
+    window.upsert = function (id, lat, lng, acc, online, status) {
+        var color = pickColor(online, status);
+
+        if (!markers[id]) {
+            markers[id] = L.circleMarker([lat, lng], {
+                radius: 9, color: '#ffffff', weight: 2,
+                fillColor: color, fillOpacity: 1
+            }).addTo(map);
+
+            circles[id] = L.circle([lat, lng], {
+                radius: Math.max(acc, 1), color: color,
+                weight: 1, fillOpacity: 0.12, opacity: 0.5
+            }).addTo(map);
+        } else {
+            markers[id].setLatLng([lat, lng]).setStyle({ fillColor: color });
+            circles[id].setLatLng([lat, lng]).setRadius(Math.max(acc, 1)).setStyle({ color: color });
+        }
+
+        markers[id].bindTooltip(id + (online ? '' : '（离线）') + '  ±' + Math.round(acc) + 'm',
+            { permanent: false, direction: 'top' });
+
+        if (!centered) {
+            map.setView([lat, lng], 16);
+            centered = true;
+        }
+    };
+
+    /** 画轨迹。packed 格式："lat,lng,src;lat,lng,src;..."，src=G 实线、I 虚线。 */
+    window.setTrack = function (id, packed) {
+        clearTrack(id);
+        tracks[id] = [];
+
+        if (!packed) return;
+
+        var raw = packed.split(';').filter(function (s) { return s.length > 0; });
+        if (raw.length < 2) return;
+
+        var points = raw.map(function (s) {
+            var p = s.split(',');
+            return { lat: parseFloat(p[0]), lng: parseFloat(p[1]), src: p[2] || 'G' };
+        });
+
+        // 按来源分段：GNSS 段实线，IMU 推算段虚线 —— 失锁推算在界面上直接可见
+        var segments = [];
+        var current = [points[0]];
+        var currentSrc = points[0].src;
+
+        for (var i = 1; i < points.length; i++) {
+            current.push(points[i]);
+            if (points[i].src !== currentSrc) {
+                segments.push({ src: currentSrc, pts: current.slice() });
+                current = [points[i]];
+                currentSrc = points[i].src;
+            }
+        }
+        segments.push({ src: currentSrc, pts: current });
+
+        segments.forEach(function (seg) {
+            var line = L.polyline(
+                seg.pts.map(function (p) { return [p.lat, p.lng]; }),
+                {
+                    color: seg.src === 'I' ? COLORS.inferred : COLORS.normal,
+                    weight: 4,
+                    opacity: seg.src === 'I' ? 0.8 : 0.95,
+                    dashArray: seg.src === 'I' ? '8 8' : null,
+                    lineJoin: 'round'
+                }
+            ).addTo(map);
+
+            tracks[id].push(line);
+        });
+    };
+
+    window.clearTrack = function (id) {
+        if (!tracks[id]) return;
+        tracks[id].forEach(function (line) { map.removeLayer(line); });
+        tracks[id] = [];
+    };
+
+    window.focus = function (id) {
+        if (!markers[id]) return;
+        var ll = markers[id].getLatLng();
+        map.setView(ll, Math.max(map.getZoom(), 16), { animate: true });
+    };
+
+    window.setFence = function (lat, lng, radius) {
+        if (window._fence) map.removeLayer(window._fence);
+        window._fence = L.circle([lat, lng], {
+            radius: radius, color: '#0F766E', weight: 2,
+            fillOpacity: 0.05, dashArray: '6 6'
+        }).addTo(map);
+    };
+
+    // 通知 C# 页面「地图已就绪」，避免过早调用 JS
+    window.addEventListener('load', function () {
+        map.invalidateSize();
+    });
+</script>
+</body>
+</html>

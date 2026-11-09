@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:c="clr-namespace:EbikeMonitor.App.Controls"
+             xmlns:vm="clr-namespace:EbikeMonitor.App.ViewModels"
+             x:Class="EbikeMonitor.App.Views.MapView"
+             x:DataType="vm:MapViewModel"
+             BackgroundColor="{StaticResource GroupBg}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <Grid Padding="20,10,20,8" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                <Label Text="地图" Style="{StaticResource LargeTitle}" />
+                <Label Text="{Binding Status}" Style="{StaticResource Footnote}" />
+            </VerticalStackLayout>
+
+            <Border Grid.Column="1" BackgroundColor="{StaticResource CardBg}" StrokeThickness="0"
+                    Padding="8,0" VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="999" />
+                </Border.StrokeShape>
+                <Picker Title="选择设备" ItemsSource="{Binding DeviceIds}"
+                        SelectedItem="{Binding SelectedDeviceId}" WidthRequest="112" HeightRequest="34" />
+            </Border>
+        </Grid>
+
+        <WebView x:Name="MapWeb" Grid.Row="1" />
+
+        <Border Grid.Row="2" Style="{StaticResource CardTight}" Margin="16,10,16,14">
+            <Grid RowDefinitions="Auto,Auto" Padding="14,12" RowSpacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border BackgroundColor="{StaticResource IOSBlueSoft}" StrokeThickness="0"
+                            WidthRequest="34" HeightRequest="34" VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="17" />
+                        </Border.StrokeShape>
+                        <c:Icon Glyph="{x:Static c:Icons.Route}" Tint="{StaticResource IOSBlue}"
+                                WidthRequest="17" HeightRequest="17" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                        <Label Text="{Binding TrackSummary}" Style="{StaticResource Body}"
+                               FontAttributes="Bold" />
+                        <Label Text="蓝色实线为 GNSS，橙色虚线为 IMU 推算" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Text="重绘轨迹" Clicked="OnRedrawTrack" HeightRequest="40" FontSize="14"
+                            CornerRadius="12" />
+                    <Button Grid.Column="1" Text="居中显示" Clicked="OnCenter"
+                            Style="{StaticResource GrayButton}" HeightRequest="40" FontSize="14"
+                            CornerRadius="12" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>EbikeMonitor.Core</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    刻意保持零 NuGet 依赖：
+      · MAUI / Android / iOS 都能直接引用，不会拖进平台不支持的包；
+      · 学生机器上还原失败的概率降到最低。
+    串口（AT 指令）那部分将来要用时，只在 Simulator 项目里引用 System.IO.Ports。
+  -->
+
+</Project>
