@@ -28,12 +28,33 @@ public sealed class VehicleShowcase : ContentView
     private readonly PanGestureRecognizer _pan;
     private readonly PinchGestureRecognizer _pinch;
 
+    /// <summary>
+    /// 界面色板传的是十六进制（CommandParameter="#F2F4F8"），而帧文件按颜色名命名，
+    /// 这里做一次映射。键必须与 tools/render_vehicle_frames.py 里的 COLORS 保持一致，
+    /// 否则 LoadFrame 会拼出不存在的文件名、静默返回 null，表现为一块空白。
+    /// </summary>
+    private static readonly Dictionary<string, string> PaintToFrame = new()
+    {
+        ["f2f4f8"] = "white",
+        ["3a3a3c"] = "black",
+        ["007aff"] = "blue",
+        ["ff453a"] = "red",
+        ["30d158"] = "green",
+    };
+
+    /// <summary>把 #RRGGBB / 颜色名统一成帧文件名使用的颜色名。</summary>
+    private static string NormalizePaint(string color)
+    {
+        var key = color.Trim().TrimStart('#').ToLowerInvariant();
+        return PaintToFrame.TryGetValue(key, out var name) ? name : key;
+    }
+
     private int _index;
     private double _velocity;
     private double _zoom = 1;
     private bool _dragging;
     private double _lastX;
-    private string _colorKey = "f2f4f8";
+    private string _colorKey = "white";
     private IDispatcherTimer? _timer;
 
     public VehicleShowcase()
@@ -78,10 +99,10 @@ public sealed class VehicleShowcase : ContentView
     public static string FramesPath
         => Path.Combine(AppContext.BaseDirectory, "Images", "Vehicle");
 
-    /// <summary>切换到指定车漆色（十六进制，不带 # 也行）。</summary>
+    /// <summary>切换到指定车漆色（十六进制或颜色名都行）。</summary>
     public void SetPaint(string colorKey)
     {
-        var key = colorKey.TrimStart('#').ToLowerInvariant();
+        var key = NormalizePaint(colorKey);
         if (key == _colorKey) return;
 
         _colorKey = key;
