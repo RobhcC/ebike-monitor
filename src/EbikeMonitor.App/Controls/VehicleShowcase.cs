@@ -151,7 +151,10 @@ public sealed class VehicleShowcase : ContentView
 #if ANDROID
         try
         {
-            using var stream = Android.App.Application.Context.Assets.Open(name);
+            var assets = Android.App.Application.Context?.Assets;
+            if (assets is null) return null;
+
+            using var stream = assets.Open(name);
             using var buffer = new MemoryStream();
             stream.CopyTo(buffer);
             var bytes = buffer.ToArray();
