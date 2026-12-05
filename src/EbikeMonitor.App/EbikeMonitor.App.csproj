@@ -84,17 +84,26 @@
   <ItemGroup>
     <!--
       车辆展示用的帧序列：24 个角度 × 5 种车漆色，由 tools/render_vehicle_frames.py
-      离线渲染生成。这些图在代码里按文件名动态引用（ImageSource.FromFile），
-      不能进 MauiImage —— MauiImage 是给 App 图标/启动图用的，会把每张图都
-      生成一套多分辨率变体。Content + PreserveNewest 就够了：原样复制到
-      输出目录和 APK 的 assets。
+      离线渲染生成。这些图在代码里按文件名动态引用，不能进 MauiImage ——
+      MauiImage 是给 App 图标/启动图用的，会把每张图都生成一套多分辨率变体。
+
+      两个平台的打包方式不同，必须分开：
+        · Windows 走 Content，原样复制到输出目录，代码按绝对路径读；
+        · Android 不支持 Content 这个 build action（会报 XA0101，图全部丢失），
+          必须走 MauiAsset 打进 APK 的 assets，代码用 AssetManager 读流。
+      LogicalName 决定 asset 里的路径，固定成 Images/Vehicle/xxx.png，
+      和 Windows 输出目录的层级保持一致，代码里两边拼的是同一个名字。
 
       图片根目录就是 Images/，按用途再分一层子目录（AppIcon/ Splash/ Vehicle/）。
       以后加新图（告警示意图、空状态插图）就在 Images 下再开一个子目录。
       这里只收 png：图标和启动图是 svg，由上面的 MauiIcon/MauiSplashScreen 处理，
-      走的是完全不同的编译管线，不要混进这条 Content 通配里。
+      走的是完全不同的编译管线，不要混进这条通配里。
     -->
-    <Content Include="Images\**\*.png" />
+    <Content Include="Images\**\*.png"
+             Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
+    <MauiAsset Include="Images\**\*.png"
+               LogicalName="Images/%(RecursiveDir)%(Filename)%(Extension)"
+               Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
   </ItemGroup>
 
   <ItemGroup>

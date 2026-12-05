@@ -141,20 +141,32 @@ public sealed class VehicleShowcase : ContentView
     }
 
     /// <summary>
-    /// 按绝对路径读一帧。不用 "vehicle/xx.jpg" 这种相对名：相对名要靠平台各自的
-    /// 资源解析（Android 是 drawable/asset，Windows 是内容根），而这批图是纯内容文件，
-    /// 绝对路径在两边行为一致，也更好排查（文件不在就是不在，不会静默失败）。
+    /// 读一帧。Windows 上图在输出目录，按绝对路径读（文件不在就是不在，不会静默失败）；
+    /// Android 上图在 APK 的 assets 里，不落地到文件系统，只能用 AssetManager 读流。
+    /// 两边拼的是同一个相对名 Images/Vehicle/{车漆色}_{序号}.png。
     /// </summary>
     private ImageSource? LoadFrame(int index)
     {
-        var name = $"Vehicle/{_colorKey}_{index:00}.png";
-        var path = Path.Combine(AppContext.BaseDirectory, "Images",
-                                name.Replace('/', Path.DirectorySeparatorChar));
+        var name = $"Images/Vehicle/{_colorKey}_{index:00}.png";
+#if ANDROID
+        try
+        {
+            using var stream = Android.App.Application.Context.Assets.Open(name);
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            var bytes = buffer.ToArray();
+            // FromStream 的工厂可能被多次调用，每次都得给一个新的流
+            return ImageSource.FromStream(() => new MemoryStream(bytes));
+        }
+        catch { return null; }
+#else
+        var path = Path.Combine(AppContext.BaseDirectory, name.Replace('/', Path.DirectorySeparatorChar));
 
         if (!File.Exists(path)) return null;
 
         try { return ImageSource.FromFile(path); }
         catch { return null; }
+#endif
     }
 
     private void EnsureTimer()
