@@ -64,8 +64,15 @@ public class MqttForegroundService : Service
             this, 0, launchIntent,
             PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
 
-        var builder = new Notification.Builder(this, ChannelId)
-            .SetContentTitle("电动车卫士运行中")
+        // 带 channelId 的构造函数是 API 26 才有的；更低的版本没有通知渠道概念，
+        // 只能走单参构造（渠道由 CreateChannel 在 26+ 上创建）。
+        Notification.Builder builder;
+        if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            builder = new Notification.Builder(this, ChannelId);
+        else
+            builder = new Notification.Builder(this);
+
+        builder.SetContentTitle("电动车卫士运行中")
             .SetContentText("正在守护车辆，发生异常移动会立即通知你")
             // 用系统内置图标，避免 mipmap 资源名对不上导致编译失败；
             // 换成自己的图标时改成 Resource.Mipmap.appicon 即可。
